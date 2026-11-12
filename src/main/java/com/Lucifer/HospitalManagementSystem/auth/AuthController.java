@@ -8,10 +8,7 @@ import com.Lucifer.HospitalManagementSystem.service.PatientService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
@@ -33,5 +30,24 @@ public class AuthController {
     @PostMapping("/new")
     public ResponseEntity<PatientRes> save(@RequestBody PatientReq patientReq) {
         return new ResponseEntity<>(patientService.save(patientReq), HttpStatus.OK);
+    }
+
+    // Send OTP to email
+    @PostMapping("/send-otp")
+    public ResponseEntity<String> sendOtp(@RequestParam String email) {
+        return ResponseEntity.ok(authService.sendOtp(email));
+    }
+
+    // Verify OTP
+    @PostMapping("/verify-otp")
+    public ResponseEntity<String> verifyOtp(@RequestBody OtpReq otpReq) {
+        String token = authService.verifyOtp(otpReq);
+        return new ResponseEntity<>(token, HttpStatus.OK);
+    }
+
+    // Reset password
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(@RequestBody RestTokenReq passToken) {
+        return new ResponseEntity<>(authService.resetPassword(passToken), HttpStatus.OK);
     }
 }

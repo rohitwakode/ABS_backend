@@ -19,8 +19,6 @@ import java.util.List;
 @RequestMapping("/admin")
 public class AdminController {
 
-
-
     @Autowired
     private PatientService patientService;
 
@@ -34,13 +32,6 @@ public class AdminController {
     @PostMapping("/doctor")
     public ResponseEntity<DoctorRes> save(@RequestBody DoctorReq doctorReq) {
        return new ResponseEntity<>(doctorService.save(doctorReq), HttpStatus.CREATED);
-    }
-
-    // Delete Doctor
-    @DeleteMapping("/delete/{docId}")
-    public ResponseEntity<String> deleteDoctor(@PathVariable int docId) {
-        doctorService.deleteDoctor(docId);
-        return ResponseEntity.ok("Doctor deleted successfully");
     }
 
     // Get All Doctors (Admin)
@@ -73,13 +64,18 @@ public class AdminController {
         return ResponseEntity.ok(appointments);
     }
 
-//    @DeleteMapping("/patient/{id}")
-//    public ResponseEntity<Void>deletePatientById(@PathVariable Integer id) {
-//        patientService.deletePatientById(id);
-//        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-//    }
+    //DeletePatient
+    @DeleteMapping("/patient/{id}")
+    public ResponseEntity<Void>deletePatientById(@PathVariable Integer id) {
+        patientService.deletePatientById(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+    }
 
-
-
+    // Delete Doctor
+    @DeleteMapping("/delete/{docId}")
+    public ResponseEntity<String> deleteDoctor(@PathVariable int docId) {
+        doctorService.deleteDoctor(docId);
+        return ResponseEntity.ok("Doctor deleted successfully");
+    }
 
 }

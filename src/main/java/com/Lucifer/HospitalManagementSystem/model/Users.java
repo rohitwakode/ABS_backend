@@ -41,4 +41,14 @@ public class Users {
     private String password;
 
 
+
+    //reset otpp
+    private String resetOtp;
+    private Long resetOtpExpiredAt;
+
+    //token for reset password
+    private String resetToken;
+    private Long resetTokenExpiredAt;
+
+    
 }

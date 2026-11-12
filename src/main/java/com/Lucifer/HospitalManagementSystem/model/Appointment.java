@@ -45,4 +45,8 @@ public class Appointment {
     private Boolean payment;
 
     private Boolean isCompleted;
+
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "prescription_id")
+    private Prescription prescription;
 }

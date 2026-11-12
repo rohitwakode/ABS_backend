@@ -33,6 +33,9 @@ public class DoctorService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private EmailService emailService;
+
     //new
     public DoctorRes save(DoctorReq docDto) {
         Doctor doc=doctorRepo.findByUserEmail(docDto.user().email());

@@ -1,10 +1,12 @@
 package com.Lucifer.HospitalManagementSystem.service;
 
 import com.Lucifer.HospitalManagementSystem.dto.*;
+import com.Lucifer.HospitalManagementSystem.exception.IllegalWorkException;
 import com.Lucifer.HospitalManagementSystem.exception.ResourceNotFound;
 import com.Lucifer.HospitalManagementSystem.model.Appointment;
 import com.Lucifer.HospitalManagementSystem.model.Doctor;
 import com.Lucifer.HospitalManagementSystem.model.Patient;
+import com.Lucifer.HospitalManagementSystem.model.Prescription;
 import com.Lucifer.HospitalManagementSystem.repo.AppointmentRepo;
 import com.Lucifer.HospitalManagementSystem.repo.DoctorRepo;
 import com.Lucifer.HospitalManagementSystem.repo.PatientRepo;
@@ -79,14 +81,37 @@ public class AppointmentService {
 
 
     @Transactional
-    public AppointmentRes completeAppointment(Integer appointmentId, Authentication auth){
+    public AppointmentRes completeAppointment(PrescriptionDTO prescriptionDTO, Integer appointmentId, Authentication auth){
         int doctorId=docRepo.findByUserEmail(auth.getName()).getId();
+
         Appointment appointment= appRepo.findById(appointmentId)
                 .orElseThrow(()->new ResourceNotFound("appointment not found"));
         if (appointment.getDocData().getId()!= doctorId){
             throw new ResourceNotFound("you can't complete this appointment");
         }
+
+        // Prevent multiple completions
+        if (Boolean.TRUE.equals(appointment.getIsCompleted())) {
+            throw new IllegalWorkException("Appointment is already completed");
+        }
+
+        // Prevent completing cancelled appointments
+        if (Boolean.TRUE.equals(appointment.getCancelled())) {
+            throw new IllegalWorkException("Cancelled appointment cannot be completed");
+        }
+
+        Prescription prescription= new Prescription();
+        prescription.setDiagnosis(prescriptionDTO.diagnosis());
+        prescription.setSymptoms(prescriptionDTO.symptoms());
+        prescription.setClinicalNotes(prescriptionDTO.clinicalNotes());
+        prescription.setBloodPressure(prescriptionDTO.bloodPressure());
+        prescription.setTemperature(prescriptionDTO.temperature());
+        prescription.setMedicine(prescriptionDTO.medicine());
+        prescription.setAdvice(prescriptionDTO.advice());
+
         appointment.setIsCompleted(Boolean.TRUE);
+        appointment.setPrescription(prescription);
+
         Appointment savedAppointment = appRepo.save(appointment);
         return mapToRes(savedAppointment);
     }
@@ -171,9 +196,25 @@ public class AppointmentService {
                 appointment.getCreatedAt(),
                 appointment.getCancelled(),
                 appointment.getPayment(),
-                appointment.getIsCompleted()
+                appointment.getIsCompleted(),
+               mapToPrescription(appointment)
         );
 
+    }
+
+    private PrescriptionDTO mapToPrescription(Appointment appointment) {
+        if (appointment.getPrescription() == null) {
+            return null;
+        }
+        return new PrescriptionDTO(
+                appointment.getPrescription().getDiagnosis(),
+                appointment.getPrescription().getSymptoms(),
+                appointment.getPrescription().getClinicalNotes(),
+                appointment.getPrescription().getBloodPressure(),
+                appointment.getPrescription().getTemperature(),
+                appointment.getPrescription().getMedicine(),
+                appointment.getPrescription().getAdvice()
+        );
     }
 
 

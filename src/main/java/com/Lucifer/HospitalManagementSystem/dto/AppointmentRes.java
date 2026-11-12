@@ -29,7 +29,9 @@ public record AppointmentRes(
 
         Boolean payment,
 
-        Boolean isCompleted
+        Boolean isCompleted,
+
+        PrescriptionDTO prescription
 
 ) {
 }

@@ -4,6 +4,7 @@ package com.Lucifer.HospitalManagementSystem.controller;
 import com.Lucifer.HospitalManagementSystem.dto.AppointmentRes;
 import com.Lucifer.HospitalManagementSystem.dto.DoctorReq;
 import com.Lucifer.HospitalManagementSystem.dto.DoctorRes;
+import com.Lucifer.HospitalManagementSystem.dto.PrescriptionDTO;
 import com.Lucifer.HospitalManagementSystem.service.AppointmentService;
 import com.Lucifer.HospitalManagementSystem.service.DoctorService;
 
@@ -53,12 +54,13 @@ public class DoctorController {
 
 
      //Complete Appointment (Doctor)
-    @PutMapping("/complete/{appointmentId}")
+        @PutMapping("/complete/{appointmentId}")
     public ResponseEntity<AppointmentRes> completeAppointment(
+            @RequestBody PrescriptionDTO  prescriptionDTO,
             @PathVariable Integer appointmentId,
             Authentication auth) {
         AppointmentRes response =
-                appointmentService.completeAppointment(appointmentId, auth);
+                appointmentService.completeAppointment(prescriptionDTO, appointmentId, auth);
         return ResponseEntity.ok(response);
     }
 

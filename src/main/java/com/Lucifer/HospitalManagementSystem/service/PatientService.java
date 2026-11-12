@@ -35,6 +35,9 @@ public class PatientService {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private EmailService emailService;
+
     @Transactional
     public PatientRes save(PatientReq patientReq){
         Patient patient = patientRepo.findByUserEmail(patientReq.user().email());
@@ -52,7 +55,6 @@ public class PatientService {
         users.setPassword(passwordEncoder.encode(patientReq.user().password()));
         Users savedUser = usersRepo.save(users);
 
-
         Address address = new  Address();
         address.setAddress(patientReq.addReq().address());
         address.setCity(patientReq.addReq().city());
@@ -67,6 +69,7 @@ public class PatientService {
         newPatient.setAddress(savedAddress);
         newPatient.setUser(savedUser);
         Patient savedPatient = patientRepo.save(newPatient);
+
 
         return mapToRes(savedPatient);
     }

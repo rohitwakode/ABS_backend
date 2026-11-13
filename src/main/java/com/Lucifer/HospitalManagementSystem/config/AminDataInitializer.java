@@ -41,6 +41,7 @@ public class AminDataInitializer implements CommandLineRunner {
             user.setPassword(passwordEncoder.encode(password));
             user.setRole(Roles.ADMIN);
             usersRepo.save(user);
+
             emailService.sendEmail(admin, user.getName());
             System.out.println("=============================");
             System.out.println("Admin Created");

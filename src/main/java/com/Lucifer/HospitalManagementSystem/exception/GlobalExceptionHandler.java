@@ -57,4 +57,15 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(error, HttpStatus.NOT_ACCEPTABLE);
     }
+    @ExceptionHandler(InvalidEmail.class)
+    public ResponseEntity<ErrorResponseDto> invalidTokenException(InvalidEmail ex, HttpServletRequest request){
+        ErrorResponseDto error= new ErrorResponseDto(
+                LocalDateTime.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+        return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
+    }
 }

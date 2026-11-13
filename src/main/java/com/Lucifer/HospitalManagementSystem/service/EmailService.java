@@ -1,11 +1,15 @@
 
 package com.Lucifer.HospitalManagementSystem.service;
 
+
+
+import com.Lucifer.HospitalManagementSystem.exception.InvalidEmail;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.client.HttpStatusCodeException;
+import org.springframework.web.client.RestClientException;
 
 import java.util.*;
 
@@ -20,14 +24,19 @@ public class EmailService {
 
     private final RestTemplate restTemplate = new RestTemplate();
 
+    // Common email sending method
     private void sendMail(String email, String subject, String text) {
 
         if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalStateException("Resend API key is missing");
+            throw new InvalidEmail(
+                    "Resend API key is missing"
+            );
         }
 
         if (fromEmail == null || fromEmail.isBlank()) {
-            throw new IllegalStateException("Email sender is missing");
+            throw new InvalidEmail(
+                    "Email sender is missing"
+            );
         }
 
         String url = "https://api.resend.com/emails";
@@ -42,22 +51,34 @@ public class EmailService {
         body.put("subject", subject);
         body.put("text", text);
 
-        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+        HttpEntity<Map<String, Object>> request =
+                new HttpEntity<>(body, headers);
 
         try {
+
             ResponseEntity<String> response =
                     restTemplate.postForEntity(
                             url,
                             request,
                             String.class
                     );
+
         } catch (HttpStatusCodeException e) {
+
+            // Log actual Resend error for debugging
             System.err.println("Resend API error: "
                     + e.getResponseBodyAsString());
 
-            throw new RuntimeException("Failed to send email", e);
-        } catch (Exception e) {
-            throw new RuntimeException("Email service unavailable", e);
+            throw new InvalidEmail(
+                    "Failed to send email. Enter Valid Email."
+            );
+
+        } catch (RestClientException e) {
+
+            throw new InvalidEmail(
+                    "Email service is currently unavailable."
+
+            );
         }
     }
 

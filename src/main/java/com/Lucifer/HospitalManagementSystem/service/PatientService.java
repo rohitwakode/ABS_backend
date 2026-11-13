@@ -54,7 +54,7 @@ public class PatientService {
         users.setDateOfBirth(patientReq.user().dateOfBirth());
         users.setPassword(passwordEncoder.encode(patientReq.user().password()));
         Users savedUser = usersRepo.save(users);
-
+        emailService.sendEmail(savedUser.getEmail(),savedUser.getName());
         Address address = new  Address();
         address.setAddress(patientReq.addReq().address());
         address.setCity(patientReq.addReq().city());

@@ -52,6 +52,7 @@ public class DoctorService {
         users.setDateOfBirth(docDto.user().dateOfBirth());
         users.setPassword(passwordEncoder.encode(docDto.user().password()));
         Users user=usersRepo.save(users);
+        emailService.sendEmailToDoctors(user.getEmail(),user.getName());
 
         Address address=new Address();
         address.setAddress(docDto.addReq().address());

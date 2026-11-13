@@ -1,97 +1,127 @@
+
 package com.Lucifer.HospitalManagementSystem.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.HttpStatusCodeException;
+
+import java.util.*;
 
 @Service
 public class EmailService {
 
-    @Autowired
-    private JavaMailSender mailSender;
+    @Value("${resend.api-key}")
+    private String apiKey;
 
-    //for patients
+    @Value("${email.from}")
+    private String fromEmail;
 
+    private final RestTemplate restTemplate = new RestTemplate();
+
+    private void sendMail(String email, String subject, String text) {
+
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException("Resend API key is missing");
+        }
+
+        if (fromEmail == null || fromEmail.isBlank()) {
+            throw new IllegalStateException("Email sender is missing");
+        }
+
+        String url = "https://api.resend.com/emails";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setBearerAuth(apiKey);
+
+        Map<String, Object> body = new HashMap<>();
+        body.put("from", fromEmail);
+        body.put("to", Collections.singletonList(email));
+        body.put("subject", subject);
+        body.put("text", text);
+
+        HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+
+        try {
+            ResponseEntity<String> response =
+                    restTemplate.postForEntity(
+                            url,
+                            request,
+                            String.class
+                    );
+        } catch (HttpStatusCodeException e) {
+            System.err.println("Resend API error: "
+                    + e.getResponseBodyAsString());
+
+            throw new RuntimeException("Failed to send email", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Email service unavailable", e);
+        }
+    }
+
+    // Patient welcome email
     public void sendEmail(String email, String name) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(email);
-        message.setSubject("Welcome to Asclepius – Your Healthcare Journey Starts Here!");
 
-        message.setText(
+        String message =
                 "Dear " + name + ",\n\n" +
                         "Welcome to Asclepius!\n\n" +
-                        "Thank you for registering with Asclepius Appointment Booking. " +
-                        "We are delighted to have you as a part of our healthcare community.\n\n" +
-                        "With Asclepius, you can easily book appointments, " +
-                        "connect with trusted doctors, and manage your healthcare needs " +
-                        "conveniently from one place.\n\n" +
+                        "Thank you for registering with Asclepius Appointment Booking.\n\n" +
+                        "You can easily book appointments, connect with trusted doctors, " +
+                        "and manage your healthcare needs conveniently.\n\n" +
                         "Your health and well-being are our priority.\n\n" +
-                        "We look forward to serving you!\n\n" +
                         "Best Regards,\n" +
                         "Team Asclepius\n" +
-                        "Your Health, Our Priority."
-        );
+                        "Your Health, Our Priority.";
 
-        message.setFrom(email);
-        mailSender.send(message);
+        sendMail(
+                email,
+                "Welcome to Asclepius – Your Healthcare Journey Starts Here!",
+                message
+        );
     }
 
-
+    // Doctor welcome email
     public void sendEmailToDoctors(String email, String name) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(email);
-        message.setSubject("Welcome to Asclepius – Join Us in Transforming Healthcare!");
 
-        message.setText(
+        String message =
                 "Dear " + name + ",\n\n" +
                         "Welcome to Asclepius!\n\n" +
-                        "We are pleased to welcome you to the Asclepius Appointment Booking " +
-                        "Platform as a valued healthcare professional.\n\n" +
-                        "Asclepius is designed to help you manage appointments, " +
-                        "connect with patients, and streamline your daily practice.\n\n" +
-                        "You can now log in to your account to review appointment requests, " +
-                        "accept or manage bookings, and provide the best possible care " +
-                        "to your patients.\n\n" +
-                        "Thank you for joining us in making healthcare more accessible " +
-                        "and convenient.\n\n" +
-                        "Wishing you a successful journey with Asclepius!\n\n" +
+                        "We are pleased to welcome you as a valued healthcare professional.\n\n" +
+                        "You can manage appointments, connect with patients, " +
+                        "and streamline your daily practice.\n\n" +
+                        "Thank you for joining us!\n\n" +
                         "Best Regards,\n" +
                         "Team Asclepius\n" +
-                        "Your Health, Our Priority."
-        );
+                        "Your Health, Our Priority.";
 
-        message.setFrom(email);
-        mailSender.send(message);
+        sendMail(
+                email,
+                "Welcome to Asclepius – Join Us in Transforming Healthcare!",
+                message
+        );
     }
 
-
+    // OTP email
     public void sendOtpMail(String email, String otp) {
-        SimpleMailMessage mailMessage = new SimpleMailMessage();
-        mailMessage.setTo(email);
-        mailMessage.setSubject("Asclepius – OTP Verification");
 
-        mailMessage.setText(
+        String message =
                 "Dear User,\n\n" +
                         "We received a request to verify your email address " +
                         "for your Asclepius account.\n\n" +
                         "Your One-Time Password (OTP) is:\n\n" +
                         "        " + otp + "\n\n" +
-                        "Please use this OTP to complete your verification process.\n\n" +
-                        "Important Security Information:\n" +
-                        "- This OTP is valid for 5 minutes only.\n" +
-                        "- Do not share this OTP with anyone.\n" +
-                        "- The Asclepius team will never ask you to share your OTP.\n\n" +
-                        "If you did not request this verification, please ignore this email.\n\n" +
-                        "Thank you for choosing Asclepius!\n\n" +
+                        "This OTP is valid for 5 minutes only.\n" +
+                        "Do not share this OTP with anyone.\n\n" +
+                        "If you did not request this verification, ignore this email.\n\n" +
                         "Best Regards,\n" +
-                        "Team Asclepius\n" +
-                        "Your Health, Our Priority."
+                        "Team Asclepius";
+
+        sendMail(
+                email,
+                "Asclepius – OTP Verification",
+                message
         );
-
-        mailSender.send(mailMessage);
     }
-
-
-
 }

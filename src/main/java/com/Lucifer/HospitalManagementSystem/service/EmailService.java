@@ -28,15 +28,11 @@ public class EmailService {
     private void sendMail(String email, String subject, String text) {
 
         if (apiKey == null || apiKey.isBlank()) {
-            throw new InvalidEmail(
-                    "Resend API key is missing"
-            );
+            throw new InvalidEmail("Resend API key is missing");
         }
 
         if (fromEmail == null || fromEmail.isBlank()) {
-            throw new InvalidEmail(
-                    "Email sender is missing"
-            );
+            throw new InvalidEmail("Email sender is missing");
         }
 
         String url = "https://api.resend.com/emails";
@@ -63,24 +59,30 @@ public class EmailService {
                             String.class
                     );
 
+            // Log successful response
+            System.out.println("Email sent successfully!");
+            System.out.println("Resend response: " + response.getBody());
+            System.out.println("Status: " + response.getStatusCode());
+
         } catch (HttpStatusCodeException e) {
 
-            // Log actual Resend error for debugging
-            System.err.println("Resend API error: "
-                    + e.getResponseBodyAsString());
+            System.err.println("Resend HTTP Status: " + e.getStatusCode());
+            System.err.println("Resend Error: " + e.getResponseBodyAsString());
 
             throw new InvalidEmail(
-                    "Failed to send email. Enter Valid Email."
+                    "Email sending failed: " + e.getResponseBodyAsString()
             );
 
         } catch (RestClientException e) {
 
+            e.printStackTrace();
+
             throw new InvalidEmail(
                     "Email service is currently unavailable."
-
             );
         }
     }
+
 
     // Patient welcome email
     public void sendEmail(String email, String name) {

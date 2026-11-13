@@ -49,7 +49,7 @@ public class AuthService {
     public String sendOtp(String email){
         Users user = userRepo.findByEmail(email);
         if(user==null){
-            return "Invalid email ";
+            throw new InvalidTokenException("Invalid email ");
         }
         String otp= String.format("%06d",new SecureRandom().nextInt(1_000_000));
 

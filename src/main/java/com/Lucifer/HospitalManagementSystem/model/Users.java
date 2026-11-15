@@ -40,8 +40,6 @@ public class Users {
 
     private String password;
 
-
-
     //reset otpp
     private String resetOtp;
     private Long resetOtpExpiredAt;

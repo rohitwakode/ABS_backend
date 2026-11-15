@@ -30,7 +30,7 @@ public class AdminController {
 
      //Create Doctor
     @PostMapping("/doctor")
-    public ResponseEntity<DoctorRes> save(@RequestBody DoctorReq doctorReq) {
+    public ResponseEntity<DoctorRes> save(@ModelAttribute DoctorReq doctorReq) {
        return new ResponseEntity<>(doctorService.save(doctorReq), HttpStatus.CREATED);
     }
 

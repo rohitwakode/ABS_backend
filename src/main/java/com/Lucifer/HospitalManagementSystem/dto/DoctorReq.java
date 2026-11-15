@@ -1,5 +1,7 @@
 package com.Lucifer.HospitalManagementSystem.dto;
 
+import org.springframework.web.multipart.MultipartFile;
+
 import java.math.BigDecimal;
 
 public record DoctorReq(
@@ -17,6 +19,8 @@ public record DoctorReq(
 
         boolean available,
 
-        BigDecimal fees
+        BigDecimal fees,
+
+        MultipartFile image
 ) {
 }

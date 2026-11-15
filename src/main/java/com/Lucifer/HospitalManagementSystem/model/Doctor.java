@@ -36,6 +36,8 @@ public class Doctor {
 
     private LocalDateTime regDate;
 
+    private String image;
+
     @OneToOne(
             cascade = CascadeType.ALL,
             fetch = FetchType.LAZY

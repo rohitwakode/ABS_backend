@@ -47,14 +47,14 @@ public class PatientService {
         Users users = new  Users();
         users.setName(patientReq.user().name());
         users.setEmail(patientReq.user().email());
-        users.setImage(patientReq.user().image());
         users.setPhone(patientReq.user().phone());
         users.setGender(patientReq.user().gender());
         users.setRole(Roles.PATIENT);
         users.setDateOfBirth(patientReq.user().dateOfBirth());
         users.setPassword(passwordEncoder.encode(patientReq.user().password()));
         Users savedUser = usersRepo.save(users);
-        emailService.sendEmail(savedUser.getEmail(),savedUser.getName());
+        emailService.sendToPatient(savedUser.getEmail(),savedUser.getName());
+
         Address address = new  Address();
         address.setAddress(patientReq.addReq().address());
         address.setCity(patientReq.addReq().city());
@@ -69,7 +69,6 @@ public class PatientService {
         newPatient.setAddress(savedAddress);
         newPatient.setUser(savedUser);
         Patient savedPatient = patientRepo.save(newPatient);
-
 
         return mapToRes(savedPatient);
     }
@@ -91,9 +90,7 @@ public class PatientService {
         if(patientReq.user().email()!= null && !patientReq.user().email().trim().isEmpty()){
             user.setEmail(patientReq.user().email());
         }
-        if(patientReq.user().image()!= null && !patientReq.user().image().trim().isEmpty()){
-            user.setImage(patientReq.user().image());
-        }
+
         if(patientReq.user().phone()!= null && !patientReq.user().phone().trim().isEmpty()){
             user.setPhone(patientReq.user().phone());
         }

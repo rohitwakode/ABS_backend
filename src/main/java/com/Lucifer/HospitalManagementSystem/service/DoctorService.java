@@ -16,6 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.util.List;
 
 @Service
@@ -36,23 +37,27 @@ public class DoctorService {
     @Autowired
     private EmailService emailService;
 
+    @Autowired
+    private CloudinaryService cloudinaryService;
+
     //new
     public DoctorRes save(DoctorReq docDto) {
         Doctor doc=doctorRepo.findByUserEmail(docDto.user().email());
         if(doc!=null){
             throw new EmailConflict("Doctor already exists");
         }
+        String profileImage= cloudinaryService.uploadFile(docDto.image(), "doctors_images");
         Users users= new  Users();
         users.setName(docDto.user().name());
         users.setEmail(docDto.user().email());
-        users.setImage(docDto.user().image());
+        users.setImage(profileImage);
         users.setPhone(docDto.user().phone());
         users.setGender(docDto.user().gender());
         users.setRole(Roles.DOCTOR);
         users.setDateOfBirth(docDto.user().dateOfBirth());
         users.setPassword(passwordEncoder.encode(docDto.user().password()));
         Users user=usersRepo.save(users);
-        emailService.sendEmailToDoctors(user.getEmail(),user.getName());
+        emailService.sendToDoctor(user.getEmail(), user.getName());
 
         Address address=new Address();
         address.setAddress(docDto.addReq().address());
@@ -82,11 +87,12 @@ public class DoctorService {
         return doctorRepo.findById(id)
                 .orElseThrow(()->new ResourceNotFound("Doctor not found"));
     }
-
     public DoctorRes updateDoctor(Authentication auth, DoctorReq docDto) {
       int id =doctorRepo.findByUserEmail(auth.getName()).getId();
-        Doctor existingDoc=getDocById(id);
 
+        String profileImage= cloudinaryService.uploadFile(docDto.image(), "doctors_images");
+
+        Doctor existingDoc=getDocById(id);
         Users users=existingDoc.getUser();
         if(docDto.user().name()!=null && !docDto.user().name().trim().isEmpty()){
             users.setName(docDto.user().name());
@@ -94,8 +100,8 @@ public class DoctorService {
         if(docDto.user().email()!=null && !docDto.user().email().trim().isEmpty()){
             users.setEmail(docDto.user().email());
         }
-        if(docDto.user().image()!=null && !docDto.user().image().trim().isEmpty()){
-            users.setImage(docDto.user().image());
+        if(profileImage!=null ){
+            users.setImage(profileImage);
         }
         if(docDto.user().phone()!=null && !docDto.user().phone().trim().isEmpty()){
             users.setPhone(docDto.user().phone());

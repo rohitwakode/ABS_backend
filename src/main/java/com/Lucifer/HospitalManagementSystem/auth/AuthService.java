@@ -56,7 +56,7 @@ public class AuthService {
         user.setResetOtp(passwordEncoder.encode(otp));
         user.setResetOtpExpiredAt(System.currentTimeMillis()+(1000*60*5));
         userRepo.save(user);
-        emailService.sendOtpMail(email,otp);
+        emailService.sendOtpEmail(email,otp);
         return "otp sent successfully";
     }
 

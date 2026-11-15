@@ -14,8 +14,8 @@ public class EmailService {
     @Autowired
     private JavaMailSender mailSender;
 
-    public void endOtpEmail(String email, String otp) {
-
+    //send forget password otp
+    public void sendOtpEmail(String email, String otp) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(email);
         message.setSubject("Asclepius | OTP Verification");
@@ -34,12 +34,11 @@ public class EmailService {
         mailSender.send(message);
     }
 
+    //send to patient
     public void sendToPatient(String email, String name) {
-
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(email);
         message.setSubject("Welcome to Asclepius | Your Healthcare Journey Starts Here");
-
         message.setText(
                 "Dear " + name + ",\n\n" +
                         "Welcome to Asclepius Appointment System!\n\n" +
@@ -56,12 +55,12 @@ public class EmailService {
                         "Best Regards,\n" +
                         "Team Asclepius"
         );
-
         mailSender.send(message);
     }
 
-    public void sendToDoctor(String email, String name) {
 
+    //send to doctor
+    public void sendToDoctor(String email, String name) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(email);
         message.setSubject("Welcome to Asclepius | Empowering Healthcare Together");

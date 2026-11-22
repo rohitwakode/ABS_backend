@@ -92,8 +92,6 @@ public class DoctorService {
     public DoctorRes updateDoctor(Authentication auth, DoctorReq docDto) {
       int id =doctorRepo.findByUserEmail(auth.getName()).getId();
 
-        String profileImage= cloudinaryService.uploadFile(docDto.image(), "doctors_images");
-
         Doctor existingDoc=getDocById(id);
         Users users=existingDoc.getUser();
         if(docDto.user().name()!=null && !docDto.user().name().trim().isEmpty()){
@@ -102,9 +100,14 @@ public class DoctorService {
         if(docDto.user().email()!=null && !docDto.user().email().trim().isEmpty()){
             users.setEmail(docDto.user().email());
         }
-        if(docDto.image() != null ){
+
+        if (docDto.image() != null && !docDto.image().isEmpty()) {
+            String profileImage = cloudinaryService.uploadFile(
+                    docDto.image(), "doctors_images"
+            );
             users.setImage(profileImage);
         }
+
         if(docDto.user().phone()!=null && !docDto.user().phone().trim().isEmpty()){
             users.setPhone(docDto.user().phone());
         }

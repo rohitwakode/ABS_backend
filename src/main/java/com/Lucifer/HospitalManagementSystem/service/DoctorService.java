@@ -102,7 +102,7 @@ public class DoctorService {
         if(docDto.user().email()!=null && !docDto.user().email().trim().isEmpty()){
             users.setEmail(docDto.user().email());
         }
-        if(profileImage!=null ){
+        if(docDto.image() != null ){
             users.setImage(profileImage);
         }
         if(docDto.user().phone()!=null && !docDto.user().phone().trim().isEmpty()){

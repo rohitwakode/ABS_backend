@@ -29,7 +29,7 @@ public class DoctorController {
     @PutMapping
     public ResponseEntity<DoctorRes> updateDoctor(
             Authentication auth,
-            @RequestBody DoctorReq doctorReq) {
+            @ModelAttribute DoctorReq doctorReq) {
         DoctorRes response = doctorService.updateDoctor(auth, doctorReq);
         return ResponseEntity.ok(response);
     }

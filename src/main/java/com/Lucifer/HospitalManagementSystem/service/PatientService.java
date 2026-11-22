@@ -54,8 +54,8 @@ public class PatientService {
         users.setDateOfBirth(patientReq.user().dateOfBirth());
         users.setPassword(passwordEncoder.encode(patientReq.user().password()));
         Users savedUser = usersRepo.save(users);
-        emailService.sendToPatient(savedUser.getEmail(),savedUser.getName());
-
+//        emailService.sendToPatient(savedUser.getEmail(),savedUser.getName());
+        //smtp not works on render
         Address address = new  Address();
         address.setAddress(patientReq.addReq().address());
         address.setCity(patientReq.addReq().city());

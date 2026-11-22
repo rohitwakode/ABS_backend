@@ -57,7 +57,9 @@ public class DoctorService {
         users.setDateOfBirth(docDto.user().dateOfBirth());
         users.setPassword(passwordEncoder.encode(docDto.user().password()));
         Users user=usersRepo.save(users);
-        emailService.sendToDoctor(user.getEmail(), user.getName());
+
+       // emailService.sendToDoctor(user.getEmail(), user.getName());
+        // this is for smtp not work on render
 
         Address address=new Address();
         address.setAddress(docDto.addReq().address());

@@ -20,7 +20,7 @@ public class Patient {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
 
-    private String image = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+    private String image ;
 
     @OneToOne(
             cascade = CascadeType.ALL,

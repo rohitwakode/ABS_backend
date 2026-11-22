@@ -13,6 +13,7 @@ import com.Lucifer.HospitalManagementSystem.repo.AddressRepo;
 import com.Lucifer.HospitalManagementSystem.repo.PatientRepo;
 import com.Lucifer.HospitalManagementSystem.repo.UsersRepo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -68,6 +69,7 @@ public class PatientService {
         Patient newPatient = new Patient();
         newPatient.setAddress(savedAddress);
         newPatient.setUser(savedUser);
+        newPatient.setImage("https://cdn-icons-png.flaticon.com/512/149/149071.png");
         Patient savedPatient = patientRepo.save(newPatient);
 
         return mapToRes(savedPatient);
@@ -152,6 +154,7 @@ public class PatientService {
     }
 
     //for my profile
+//    @Cacheable(value = "patientProfile", key = "#auth.name")
     public PatientRes findById(Authentication auth){
         int patientId=patientRepo.findByUserEmail(auth.getName()).getId();
         Patient patient = patientRepo.findById(patientId)
@@ -163,7 +166,7 @@ public class PatientService {
         return new PatientRes(
                 patient.getId(),
                 patient.getUser().getName(),
-                patient.getUser().getImage(),
+                patient.getImage() ,
                 patient.getUser().getEmail(),
                 patient.getUser().getGender(),
                 patient.getUser().getPhone(),

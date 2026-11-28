@@ -13,6 +13,8 @@ import com.Lucifer.HospitalManagementSystem.repo.AddressRepo;
 import com.Lucifer.HospitalManagementSystem.repo.PatientRepo;
 import com.Lucifer.HospitalManagementSystem.repo.UsersRepo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -80,6 +82,8 @@ public class PatientService {
         return patientRepo.findById(id)
                 .orElseThrow(() -> new ResourceNotFound("Patient not found"));
     }
+
+    @CachePut(value = "patientProfile", key = "#auth.name")
     @Transactional
     public PatientRes update(Authentication auth, PatientReq patientReq){
         int patientId=patientRepo.findByUserEmail(auth.getName()).getId();
@@ -134,6 +138,7 @@ public class PatientService {
         return mapToRes(savedPatient);
     }
 
+    @CacheEvict(value = "patientProfile", key = "#auth.name")
     public void delete(Authentication auth){
         int patientId=patientRepo.findByUserEmail(auth.getName()).getId();
         getPatientById(patientId);
@@ -154,7 +159,7 @@ public class PatientService {
     }
 
     //for my profile
-//    @Cacheable(value = "patientProfile", key = "#auth.name")
+    @Cacheable(value = "patientProfile", key = "#auth.name")
     public PatientRes findById(Authentication auth){
         int patientId=patientRepo.findByUserEmail(auth.getName()).getId();
         Patient patient = patientRepo.findById(patientId)
